@@ -1,0 +1,10 @@
+# ai-diff configuration template
+# このファイルを ~/.config/ai-diff/config.toml にコピーして使用してください
+
+# Gemini API キー（必須）
+# Google AI Studio から取得できます: https://aistudio.google.com/app/apikey
+api_key = "YOUR_GEMINI_API_KEY"
+
+# タイムアウト秒数（オプション）
+# Gemini API リクエストのタイムアウト時間（秒）
+timeout_seconds = 30
