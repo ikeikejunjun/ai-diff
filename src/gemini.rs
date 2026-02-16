@@ -109,11 +109,11 @@ mod tests {
     fn test_client_creation() {
         let client = GeminiClient::new(
             "test_key".to_string(),
-            "gemini-1.5-pro".to_string(),
+            "gemini-2.5-flash".to_string(),
             30,
         );
         assert_eq!(client.api_key, "test_key");
-        assert_eq!(client.model, "gemini-1.5-pro");
+        assert_eq!(client.model, "gemini-2.5-flash");
     }
 
     #[test]

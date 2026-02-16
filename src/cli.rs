@@ -9,7 +9,7 @@ pub struct Cli {
     pub lang: String,
 
     /// Gemini モデル名
-    #[arg(short, long, default_value = "gemini-1.5-pro")]
+    #[arg(short, long, default_value = "gemini-2.5-flash")]
     pub model: String,
 
     /// 出力形式
