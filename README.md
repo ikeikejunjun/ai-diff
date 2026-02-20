@@ -32,25 +32,51 @@ post_date: "2026-01-25"
 - Gemini API キー
 
 ## インストール
-- ソースからビルド
+- 1. ソースからビルド
 ```
 cargo build --release
 ```
-- ローカルインストール
+- 2. ローカルインストール
 ```
 cargo install --path .
 ```
 
 ## 設定
-- 推奨: 環境変数 `GEMINI_API_KEY` を設定して実行。
-- 代替: 設定ファイルを `~/.config/ai-diff/config.toml` に配置。
-  - テンプレート: [config.example.toml](config.example.toml)
-  - 最低限の例:
+
+### 方法 1: 環境変数を使用（推奨）
+```bash
+export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"  # macOS/Linux
+set GEMINI_API_KEY=YOUR_GEMINI_API_KEY       # Windows (cmd)
+$env:GEMINI_API_KEY="YOUR_GEMINI_API_KEY"    # Windows (PowerShell)
 ```
+
+### 方法 2: 設定ファイルを使用
+設定ファイルを以下のパスに配置します：
+
+**macOS/Linux:**
+```
+~/.config/ai-diff/config.toml
+```
+
+**Windows:**
+```
+%APPDATA%\ai-diff\config.toml
+（例: C:\Users\YourName\AppData\Roaming\ai-diff\config.toml）
+```
+
+**設定ファイルの内容:**
+```toml
 api_key = "YOUR_GEMINI_API_KEY"
 timeout_seconds = 30
 ```
-- 実装詳細: [src/config.rs](src/config.rs)
+
+テンプレート: [config.example.toml](config.example.toml)
+
+### API キーの取得
+[Google AI Studio](https://aistudio.google.com/app/apikey) から Gemini API キーを生成してください。
+
+### 実装詳細
+[src/config.rs](src/config.rs)
 
 ## 使い方
 - 基本
@@ -97,4 +123,6 @@ cargo build
 ## トラブルシュート
 - `stdin が空です` と表示される: `git diff | ai-diff` のようにパイプで diff を渡してください。
 - `GEMINI_API_KEY 環境変数を設定してください`: 環境変数または設定ファイルを確認してください。
+  - **Windows ユーザー向け**: 設定ファイルのパスを確認してください。`~/.config` では機能しません。正しいパスは `%APPDATA%\ai-diff\config.toml` です。
+- 設定ファイルが見つからない場合: ディレクトリが存在することを確認してください。存在しない場合は手動で作成してください。
 - 大きな diff で遅い場合: `--max-chunk` を小さくしてチャンクを増やすと応答が安定することがあります。
