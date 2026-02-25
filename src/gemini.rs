@@ -1,7 +1,10 @@
 use anyhow::{Context, Result};
+use async_trait::async_trait;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
+
+use crate::api::AiClient;
 
 #[derive(Debug, Serialize)]
 struct GeminiRequest {
@@ -43,8 +46,16 @@ impl GeminiClient {
         }
     }
 
-    /// Gemini API に リクエストを送信
-    pub async fn call(&self, prompt: &str) -> Result<String> {
+    /// プロンプトが正常か確認（テスト用）
+    #[allow(dead_code)]
+    pub fn validate_prompt(prompt: &str) -> bool {
+        !prompt.is_empty()
+    }
+}
+
+#[async_trait]
+impl AiClient for GeminiClient {
+    async fn call(&self, prompt: &str) -> Result<String> {
         let client = Client::builder()
             .timeout(self.timeout)
             .build()
@@ -92,12 +103,6 @@ impl GeminiClient {
             .map(|c| c.content.parts.first().map(|p| p.text.clone()))
             .flatten()
             .ok_or_else(|| anyhow::anyhow!("Gemini APIから有効なレスポンスが得られません"))
-    }
-
-    /// プロンプトが正常か確認（実際には使用しないが、テスト用）
-    #[allow(dead_code)]
-    pub fn validate_prompt(prompt: &str) -> bool {
-        !prompt.is_empty()
     }
 }
 

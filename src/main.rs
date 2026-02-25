@@ -1,3 +1,5 @@
+mod api;
+mod claude;
 mod cli;
 mod config;
 mod diff;
@@ -6,8 +8,9 @@ mod output;
 mod prompt;
 
 use anyhow::Result;
+use api::AiClient;
 use clap::Parser;
-use cli::Cli;
+use cli::{ApiProvider, Cli};
 use log::{info, warn};
 
 #[tokio::main]
@@ -47,24 +50,28 @@ async fn main() -> Result<()> {
         return Ok(());
     }
 
-    // API キーと設定を取得
-    let api_key = config::Config::get_api_key().or_else(|_| {
-        warn!("GEMINI_API_KEY が設定されていません");
-        Err(anyhow::anyhow!(
-            "GEMINI_API_KEY 環境変数を設定してください"
-        ))
-    })?;
-
+    // プロバイダーに応じた API クライアントを生成
+    let model = cli.effective_model();
     let timeout = config::Config::get_timeout_seconds().unwrap_or(30);
-    let gemini_client = gemini::GeminiClient::new(api_key, cli.model.clone(), timeout);
 
-    // Gemini API を呼び出し
-    info!("Gemini API に {} チャンク送信", chunks.len());
+    let ai_client: Box<dyn AiClient> = match cli.provider {
+        ApiProvider::Gemini => {
+            let api_key = config::Config::get_gemini_api_key()?;
+            Box::new(gemini::GeminiClient::new(api_key, model.clone(), timeout))
+        }
+        ApiProvider::Claude => {
+            let api_key = config::Config::get_claude_api_key()?;
+            Box::new(claude::ClaudeClient::new(api_key, model.clone(), timeout))
+        }
+    };
+
+    // AI API を呼び出し
+    info!("{} API ({}) に {} チャンク送信", cli.provider, model, chunks.len());
 
     let mut all_responses = String::new();
     for (i, chunk) in chunks.iter().enumerate() {
         info!("チャンク {}/{} を処理中...", i + 1, chunks.len());
-        match gemini_client.call(chunk).await {
+        match ai_client.call(chunk).await {
             Ok(response) => {
                 all_responses.push_str(&response);
                 all_responses.push_str("\n\n---\n\n");

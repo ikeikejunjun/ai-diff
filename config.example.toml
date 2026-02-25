@@ -1,10 +1,14 @@
 # ai-diff configuration template
 # このファイルを ~/.config/ai-diff/config.toml にコピーして使用してください
 
-# Gemini API キー（必須）
+# Claude API キー（Claude プロバイダー使用時に必須、デフォルトプロバイダー）
+# Anthropic Console から取得できます: https://console.anthropic.com/
+claude_api_key = "YOUR_ANTHROPIC_API_KEY"
+
+# Gemini API キー（Gemini プロバイダー使用時に必須）
 # Google AI Studio から取得できます: https://aistudio.google.com/app/apikey
-api_key = "YOUR_GEMINI_API_KEY"
+gemini_api_key = "YOUR_GEMINI_API_KEY"
 
 # タイムアウト秒数（オプション）
-# Gemini API リクエストのタイムアウト時間（秒）
-timeout_seconds = 30
+# API リクエストのタイムアウト時間（秒）
+timeout_seconds = 120
