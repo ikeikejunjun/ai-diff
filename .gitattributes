@@ -1,0 +1,11 @@
+# デフォルト: テキストファイルは LF に統一
+* text=auto eol=lf
+
+# Windows バッチファイルは CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# バイナリファイル
+*.png binary
+*.jpg binary
+*.ico binary
